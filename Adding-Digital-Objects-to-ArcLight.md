@@ -39,6 +39,65 @@ config.add_sort_field 'dado_date_uploaded_ssi asc', label: 'uploaded (ascending)
 config.add_sort_field 'dado_date_uploaded_ssi desc', label: 'uploaded (descending)'
 ```
 
+## Changes to the Digital Object Model
+
+### Override `app/models/concerns/arclight/solr_document.rb`
+
+Change the `def digital_objects` function to load custom fields from the index:
+```
+def digital_objects
+  return [] if fetch('dado_identifier_ssm', []).blank?
+
+  [Arclight::DigitalObject.new(
+	label: fetch('dado_label_tesim', []).first,
+	href: fetch('dado_identifier_ssm', []).first,
+	type: fetch('dado_type_ssm', []).first,
+	action: fetch('dado_action_ssm', []).first,
+	rights_statement: fetch('dado_rights_statement_ssim', []),
+	subjects: fetch('dado_subjects_ssim', []),
+	legacy_id: fetch('dado_legacy_id_ssim', []).first,
+	resource_type: fetch('dado_resource_type_ssim', []).first,
+	preservation_package: fetch('dado_preservation_package_ssim', []).first,
+	description: fetch('dado_description_tesim', []).first,
+	creator: fetch('dado_creator_ssim', []).first,
+	contributor: fetch('dado_contributor_ssim', []).first,
+	date_published: fetch('dado_date_published_ssm', []).first,
+	thumbnail_path: fetch('thumbnail_path_ss', nil),
+  )]
+end
+```
+
+### Override `lib/arclight/digital_object.rb`
+
+Add digital object fields to `attr_reader` and `def initialize`
+```
+  class DigitalObject
+    attr_reader :label, :href, :type, :action,
+                :rights_statement, :subjects,
+                :legacy_id, :resource_type, :preservation_package,
+                :description, :creator, :contributor,
+                :date_published, :thumbnail_path
+
+    def initialize(label:, href:)
+      @label = label.presence || href
+      @href = href
+
+      @type = kwargs[:type]
+      @action = kwargs[:action]
+      @rights_statement = kwargs[:rights_statement]
+      @subjects = kwargs[:subjects]
+      @legacy_id = kwargs[:legacy_id]
+      @resource_type = kwargs[:resource_type]
+      @preservation_package = kwargs[:preservation_package]
+      @description = kwargs[:description]
+      @creator = kwargs[:creator]
+      @contributor = kwargs[:contributor]
+      @date_published = kwargs[:date_published]
+      @thumbnail_path = kwargs[:thumbnail_path]
+    end
+```
+
+
 ## Changes to component view to display digital objects
 
 Create a `app/components/arclight` folder. Find the `oembed_viewer_component.html.erb` and `oembed_viewer_component.rb` templates from the [relevant version of ArcLight](https://github.com/projectblacklight/arclight/tree/release-1.x/app/components/arclight) and add them to `app/components/arclight` to override them.
