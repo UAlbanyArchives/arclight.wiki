@@ -53,7 +53,7 @@ config.add_sort_field 'dado_date_uploaded_ssi desc', label: 'uploaded (descendin
   <a class="plain_link" href="<%= manifest_url %>"><%= @resource.label %></a>
 <% end %>
 
-<%= javascript_include_tag "https://media.archives.albany.edu/mirador.min.js" %>
+<%= javascript_include_tag "https://unpkg.com/mirador@4/dist/mirador.min.js" %>
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const miradorContainer = document.getElementById('mirador-container');
