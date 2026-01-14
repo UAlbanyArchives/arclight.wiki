@@ -31,6 +31,7 @@ config.add_component_field 'rights', field: 'dado_rights_statement_ssim', helper
 config.add_component_field 'contributor', field: 'dado_contributor_ssim', helper_method: :render_html_tags
 config.add_component_field 'date_uploaded', field: 'dado_date_uploaded_ssi', helper_method: :render_date
 ```
+We added [some helpers](https://github.com/UAlbanyArchives/arclight-UAlbany/blob/main/app/helpers/application_helper.rb#L57-L87) to display fields differently but this is optional.
 
 Optionally add and relevant sort fields:
 ```
@@ -39,3 +40,5 @@ config.add_sort_field 'dado_date_uploaded_ssi desc', label: 'uploaded (descendin
 ```
 
 ## Changes to component view to display digital objects
+
+Create a `app/components/arclight` folder. Find the `oembed_viewer_component.html.erb` and `oembed_viewer_component.rb` templates from the [relevant version of ArcLight](https://github.com/projectblacklight/arclight/tree/release-1.x/app/components/arclight) and add them to `app/components/arclight` to override them.
