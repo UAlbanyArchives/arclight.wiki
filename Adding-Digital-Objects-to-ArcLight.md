@@ -41,79 +41,16 @@ config.add_sort_field 'dado_date_uploaded_ssi desc', label: 'uploaded (descendin
 
 ## Changes to the Digital Object Model
 
-### Override `app/models/concerns/arclight/solr_document.rb`
-
-Change the `def digital_objects` function to load custom fields from the index:
-```
-def digital_objects
-  return [] if fetch('dado_identifier_ssm', []).blank?
-
-  [Arclight::DigitalObject.new(
-	label: fetch('dado_label_tesim', []).first,
-	href: fetch('dado_identifier_ssm', []).first,
-	type: fetch('dado_type_ssm', []).first,
-	action: fetch('dado_action_ssm', []).first,
-	rights_statement: fetch('dado_rights_statement_ssim', []),
-	subjects: fetch('dado_subjects_ssim', []),
-	legacy_id: fetch('dado_legacy_id_ssim', []).first,
-	resource_type: fetch('dado_resource_type_ssim', []).first,
-	preservation_package: fetch('dado_preservation_package_ssim', []).first,
-	description: fetch('dado_description_tesim', []).first,
-	creator: fetch('dado_creator_ssim', []).first,
-	contributor: fetch('dado_contributor_ssim', []).first,
-	date_published: fetch('dado_date_published_ssm', []).first,
-	thumbnail_path: fetch('thumbnail_path_ss', nil),
-  )]
-end
-```
-
-### Override `lib/arclight/digital_object.rb`
-
-Add digital object fields to `attr_reader` and `def initialize`
-```
-  class DigitalObject
-    attr_reader :label, :href, :type, :action,
-                :rights_statement, :subjects,
-                :legacy_id, :resource_type, :preservation_package,
-                :description, :creator, :contributor,
-                :date_published, :thumbnail_path
-
-    def initialize(label:, href:, **kwargs)
-      @label = label.presence || href
-      @href = href
-
-      @type = kwargs[:type]
-      @action = kwargs[:action]
-      @rights_statement = kwargs[:rights_statement]
-      @subjects = kwargs[:subjects]
-      @legacy_id = kwargs[:legacy_id]
-      @resource_type = kwargs[:resource_type]
-      @preservation_package = kwargs[:preservation_package]
-      @description = kwargs[:description]
-      @creator = kwargs[:creator]
-      @contributor = kwargs[:contributor]
-      @date_published = kwargs[:date_published]
-      @thumbnail_path = kwargs[:thumbnail_path]
-    end
-```
-
-### Add an initializer to load the correct `digital_object.rb`
-
-Create a `digital_object_override.rb` in `app/config/initalizers`:
-```
-# Load local overrides after the gem
-load Rails.root.join('lib/arclight/digital_object.rb')
-```
-
-## Changes to component view to display digital objects
-
 * Override `app/components/arclight/oembed_viewer_component.rb`. This template doesn't need any changes it just enables the next template
 * Override `app/components/arclight/oembed_viewer_component.html.erb`:
 ```
-<% if @resource.respond_to?(:action) and @resource.action.downcase == "embed" %>
+<% manifest_url = @document['dado_identifier_ssm']&.first %>
+<% action = @document['dado_action_ssm']&.first %>
+
+<% if action&.downcase == "embed" && manifest_url.present? %>
   <div class="mirador-container mb-3" id="mirador-container" style="height: 600px; position: relative; overflow: hidden;"></div>
-<% else %>
-  <a class="plain_link" href="<%= @resource.href %>"><%= @resource.label %></a>
+<% elsif manifest_url.present? %>
+  <a class="plain_link" href="<%= manifest_url %>"><%= @resource.label %></a>
 <% end %>
 
 <%= javascript_include_tag "https://media.archives.albany.edu/mirador.min.js" %>
@@ -125,7 +62,7 @@ load Rails.root.join('lib/arclight/digital_object.rb')
     const viewer = Mirador.viewer({
       id: 'mirador-container',
       windows: [{
-        loadedManifest: '<%= @resource.href %>',
+        loadedManifest: '<%= manifest_url %>',
         canvasIndex: 0
       }]
     });
