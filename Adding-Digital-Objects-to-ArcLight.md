@@ -20,6 +20,15 @@ config.add_facet_field 'legacy_id', field: 'dado_legacy_id_ssim', limit: 10
 config.add_facet_field 'preservation_package', field: 'dado_preservation_package_ssim', limit: 10
 ```
 
+### Changing the Online Access facet (optional)
+If you've opted to change the data in the has_online_content_ssim field via [description_harvester's online_content_label config](https://github.com/UAlbanyArchives/description_harvester?tab=readme-ov-file#installation), you need to change the facet for that:
+```
+#config.add_facet_field 'access', query: {
+#  online: { label: 'Online access', fq: 'has_online_content_ssim:true' }
+#}
+config.add_facet_field 'has_online_content_ssim', collapse: false, label: 'Online access'
+```
+
 Add digital object fields to the Component show page fields
 ```
 # DadoCM fields
