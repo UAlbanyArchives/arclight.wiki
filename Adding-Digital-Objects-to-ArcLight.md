@@ -107,8 +107,8 @@ load Rails.root.join('lib/arclight/digital_object.rb')
 
 ## Changes to component view to display digital objects
 
-* Override 'app/components/arclight/oembed_viewer_component.rb`. This template doesn't need any changes it just enables the next template
-* Override 'app/components/arclight/oembed_viewer_component.html.erb`:
+* Override `app/components/arclight/oembed_viewer_component.rb`. This template doesn't need any changes it just enables the next template
+* Override `app/components/arclight/oembed_viewer_component.html.erb`:
 ```
 <% if @resource.respond_to?(:action) and @resource.action.downcase == "embed" %>
   <div class="mirador-container mb-3" id="mirador-container" style="height: 600px; position: relative; overflow: hidden;"></div>
