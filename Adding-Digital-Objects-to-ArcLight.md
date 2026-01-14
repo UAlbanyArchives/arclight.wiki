@@ -10,3 +10,32 @@ Use [description_harvester](https://github.com/UAlbanyArchives/description_harve
 * [Add any custom metadata fields that are present in your IIIF manifests](https://github.com/UAlbanyArchives/description_harvester?tab=readme-ov-file#adding-custom-digital-object-metadata)
 
 ## Changes to catalog_controller
+
+Add digital object fields as facets:
+```
+config.add_facet_field 'resource_type', field: 'dado_resource_type_ssim', limit: 10
+config.add_facet_field 'subjects', field: 'dado_subjects_ssim', limit: 10
+config.add_facet_field 'rights', field: 'dado_rights_statement_ssim', limit: 10
+config.add_facet_field 'legacy_id', field: 'dado_legacy_id_ssim', limit: 10
+config.add_facet_field 'preservation_package', field: 'dado_preservation_package_ssim', limit: 10
+```
+
+Add digital object fields to the Component show page fields
+```
+# DadoCM fields
+config.add_component_field 'resource_type', field: 'dado_resource_type_ssim', link_to_facet: true
+config.add_component_field 'creator', field: 'dado_creator_ssim', link_to_facet: true
+config.add_component_field 'description', field: 'dado_description_tesim', helper_method: :render_html_tags
+config.add_component_field 'subjects', field: 'dado_subjects_ssim', link_to_facet: true, helper_method: :render_list
+config.add_component_field 'rights', field: 'dado_rights_statement_ssim', helper_method: :render_rights
+config.add_component_field 'contributor', field: 'dado_contributor_ssim', helper_method: :render_html_tags
+config.add_component_field 'date_uploaded', field: 'dado_date_uploaded_ssi', helper_method: :render_date
+```
+
+Optionally add and relevant sort fields:
+```
+config.add_sort_field 'dado_date_uploaded_ssi asc', label: 'uploaded (ascending)'
+config.add_sort_field 'dado_date_uploaded_ssi desc', label: 'uploaded (descending)'
+```
+
+## Changes to component view to display digital objects
