@@ -78,7 +78,7 @@ Add digital object fields to `attr_reader` and `def initialize`
                 :description, :creator, :contributor,
                 :date_published, :thumbnail_path
 
-    def initialize(label:, href:)
+    def initialize(label:, href:, **kwargs)
       @label = label.presence || href
       @href = href
 
