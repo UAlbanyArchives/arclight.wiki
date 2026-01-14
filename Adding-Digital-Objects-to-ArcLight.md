@@ -97,6 +97,13 @@ Add digital object fields to `attr_reader` and `def initialize`
     end
 ```
 
+### Add an initializer to load the correct `digital_object.rb`
+
+Create a `digital_object_override.rb` in `app/config/initalizers`:
+```
+# Load local overrides after the gem
+load Rails.root.join('lib/arclight/digital_object.rb')
+```
 
 ## Changes to component view to display digital objects
 
