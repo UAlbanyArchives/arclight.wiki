@@ -107,4 +107,30 @@ load Rails.root.join('lib/arclight/digital_object.rb')
 
 ## Changes to component view to display digital objects
 
-Create a `app/components/arclight` folder. Find the `oembed_viewer_component.html.erb` and `oembed_viewer_component.rb` templates from the [relevant version of ArcLight](https://github.com/projectblacklight/arclight/tree/release-1.x/app/components/arclight) and add them to `app/components/arclight` to override them.
+* Override 'app/components/arclight/oembed_viewer_component.rb`. This template doesn't need any changes it just enables the next template
+* Override 'app/components/arclight/oembed_viewer_component.html.erb`:
+```
+<% if @resource.respond_to?(:action) and @resource.action.downcase == "embed" %>
+  <div class="mirador-container mb-3" id="mirador-container" style="height: 600px; position: relative; overflow: hidden;"></div>
+<% else %>
+  <a class="plain_link" href="<%= @resource.href %>"><%= @resource.label %></a>
+<% end %>
+
+<%= javascript_include_tag "https://media.archives.albany.edu/mirador.min.js" %>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const miradorContainer = document.getElementById('mirador-container');
+    if (!miradorContainer) return;
+
+    const viewer = Mirador.viewer({
+      id: 'mirador-container',
+      windows: [{
+        loadedManifest: '<%= @resource.href %>',
+        canvasIndex: 0
+      }]
+    });
+  });
+</script>
+```
+
+This should include your IIIF viewer implementation.
