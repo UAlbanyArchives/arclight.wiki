@@ -1,6 +1,7 @@
 ## Changes to the Solr Schema
 
 The default Solr schema needs [[text](url)](https://github.com/UAlbanyArchives/arclight/blob/main/solr/conf/schema.xml#L333) to allow `_ss` dymamic fields.
+* This is for thumbnail urls that are single strings that are stored, but not indexed
 
 ## Indexing data
 
